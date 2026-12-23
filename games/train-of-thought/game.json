@@ -18,7 +18,7 @@
   "source": {
     "type": "git",
     "url": "https://github.com/tfugett47/mind-games",
-    "revision": "53fea8e8c33fbdff54777119284a08a4f67b9c4f"
+    "revision": "3a4937ef76dafdda7604379e91d0893d24392f74"
   },
   "entry": {
     "path": "game.js",
