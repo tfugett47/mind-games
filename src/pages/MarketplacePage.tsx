@@ -2,13 +2,13 @@ import { ArrowRight, Download, Gamepad2, Search, ShieldCheck } from 'lucide-reac
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { GameArt, GameCard } from '../components/GameCard';
-import { EmptyState, PageHeading, Spinner } from '../components/Ui';
+import { EmptyState, PageHeading } from '../components/Ui';
 import { useApp } from '../state/AppContext';
 import { CATEGORY_DEFINITIONS } from '../types/game';
 import { formatBytes, formatDate } from '../lib/format';
 
 export function MarketplacePage() {
-  const { catalog, loading, online } = useApp();
+  const { catalog, online } = useApp();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const featured = catalog.find((game) => game.featured) ?? catalog[0];
@@ -19,7 +19,6 @@ export function MarketplacePage() {
     if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`);
   }
 
-  if (loading) return <Spinner label="Opening the marketplace…" />;
   return (
     <div className="marketplace-page">
       <PageHeading eyebrow="OPEN-SOURCE GAMES" title="Find your next favorite challenge" description="Discover independent games, inspect their source, and install only what you want to play." />
@@ -28,11 +27,11 @@ export function MarketplacePage() {
         <GameArt game={featured} className="featured-art" />
         <div className="featured-shade" />
         <div className="featured-content">
-          <div className="featured-label"><ShieldCheck size={16} />FEATURED PREVIEW</div>
+          <div className="featured-label"><ShieldCheck size={16} />{featured.availability === 'available' ? 'FEATURED GAME' : 'FEATURED PREVIEW'}</div>
           <h2 id="featured-title">{featured.name}</h2>
           <p>{featured.summary}</p>
           <div className="featured-tags">{featured.categories.map((category) => <span key={category}>{category}</span>)}</div>
-          <div className="featured-actions"><Link className="button button-primary" to={`/game/${encodeURIComponent(featured.id)}`}>View game <ArrowRight size={18} /></Link><button className="button button-secondary" disabled title="The external game package has not been published yet">Package coming later</button></div>
+          <div className="featured-actions"><Link className="button button-primary" to={`/game/${encodeURIComponent(featured.id)}`}>View game <ArrowRight size={18} /></Link>{featured.availability === 'available' ? <Link className="button button-secondary" to={`/game/${encodeURIComponent(featured.id)}`}>Install</Link> : <button className="button button-secondary" disabled title="The external game package has not been published yet">Package coming later</button>}</div>
           <span className="featured-meta">Version {featured.version} · {featured.permissions?.network ? 'Network requested' : 'No network requested'}</span>
         </div>
       </section>}

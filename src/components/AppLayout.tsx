@@ -18,9 +18,9 @@ export function AppLayout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="Brain Commons marketplace">
+        <Link to="/" className="brand" aria-label="Mind Games marketplace">
           <span className="brand-mark"><BookOpen size={23} /></span>
-          <span>Brain <strong>Commons</strong></span>
+          <span>Mind <strong>Games</strong></span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
           <NavLink to="/" end>Marketplace</NavLink>

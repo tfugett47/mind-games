@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ReviewBadge } from '../components/GameCard';
 import { Dialog, EmptyState, ErrorNotice, PermissionDialog, PermissionList, ProgressBar, ResultContent } from '../components/Ui';
 import { fetchCatalogPackage } from '../lib/github';
+import { fetchSameOriginPackage, isLocalPackageUrl, siblingReleaseUrl } from '../lib/localPackage';
 import { formatBytes, formatDate, formatRelativeDate, shortCommit } from '../lib/format';
 import { useApp } from '../state/AppContext';
 import type { PackageCandidate, PermissionGrant, StoredResult } from '../types/game';
@@ -59,7 +60,10 @@ export function GameDetailsPage() {
     setActionError(undefined);
     setProgress(0);
     try {
-      const candidate = await fetchCatalogPackage(game.source.url, releaseApiForCatalog(game.release.artifact.url, game.source.url), (received, total) => setProgress(total ? received / total * 100 : undefined));
+      const onProgress = (received: number, total?: number) => setProgress(total ? received / total * 100 : undefined);
+      const candidate = isLocalPackageUrl(game.release.artifact.url)
+        ? await fetchSameOriginPackage(siblingReleaseUrl(game.release.artifact.url), true, onProgress)
+        : await fetchCatalogPackage(game.source.url, releaseApiForCatalog(game.release.artifact.url, game.source.url), onProgress);
       setDialogMode('install');
       setDialogCandidate(candidate);
     } catch (error) {
@@ -93,7 +97,8 @@ export function GameDetailsPage() {
   function primaryAction() {
     if (installedGame) return <button className="button button-primary button-large" onClick={() => navigate(`/play/${encodeURIComponent(id)}`)}><Play size={19} fill="currentColor" />Play</button>;
     if (game?.availability === 'preview') return <button className="button button-primary button-large" disabled><Download size={19} />Package not published</button>;
-    return <button className="button button-primary button-large" onClick={() => void prepareInstall()} disabled={busy || !online}><Download size={19} />{online ? 'Install' : 'Offline'}</button>;
+    const local = Boolean(game?.release && isLocalPackageUrl(game.release.artifact.url));
+    return <button className="button button-primary button-large" onClick={() => void prepareInstall()} disabled={busy || (!online && !local)}><Download size={19} />{online || local ? 'Install' : 'Offline'}</button>;
   }
 
   return <div className="details-page">
@@ -122,7 +127,7 @@ export function GameDetailsPage() {
         {installedGame && <div className="update-box"><div><strong>Updates</strong><span>{update?.status === 'checking' ? 'Checking…' : update?.status === 'up-to-date' ? 'Up to date' : update?.status === 'pending-permission' ? 'Permission approval needed' : update?.status === 'available' ? `Version ${update.candidate?.manifest.version} available` : update?.status === 'waiting' ? 'Ready after this game closes' : update?.status === 'failed' ? 'Update check failed' : update?.status === 'incompatible' ? 'Latest release incompatible' : 'Check GitHub for a new release'}</span></div>{update?.candidate && ['available', 'pending-permission'].includes(update.status) ? <button className="button button-secondary" onClick={() => { if (update.status === 'pending-permission') { setDialogMode('update'); setDialogCandidate(update.candidate); } else void applyUpdate(id); }}>{update.status === 'pending-permission' ? 'Review update' : 'Update now'}</button> : <button className="button button-quiet" onClick={() => void checkForUpdate(id)} disabled={update?.status === 'checking' || !online}><RefreshCw size={15} />Check now</button>}{update?.message && <small>{update.message}</small>}</div>}
         <div className="install-metadata"><div><span>Version</span><strong>{installedGame?.manifest.version ?? game.version}</strong></div><div><span>Download</span><strong>{artifact ? formatBytes(artifact.sizeBytes) : 'Not published'}</strong></div><div><span>Updated</span><strong>{formatDate(game.updatedAt)}</strong></div></div>
         <h3>Permissions</h3><PermissionList manifest={installedGame?.manifest ?? game} granted={installedGame?.granted} />
-        <div className="review-source"><ShieldCheck size={17} /><span>{installedGame?.installation.reviewed ? 'Marketplace reviewed' : installedGame ? 'Unreviewed direct install' : 'Preview only'}</span></div>
+        <div className="review-source"><ShieldCheck size={17} /><span>{installedGame?.installation.reviewed ? 'Marketplace reviewed' : installedGame ? 'Unreviewed direct install' : game.availability === 'available' ? 'Marketplace listing' : 'Preview only'}</span></div>
         {installedGame && <div className="management-actions"><h3>Manage</h3>{installedGame.previous && <button onClick={() => void restorePrevious(id)}><RotateCcw size={16} />Restore previous version</button>}<button onClick={() => { if (window.confirm(`Clear all game-owned storage for ${game.name}? Result history will be kept.`)) void clearGameStorage(id); }}><Trash2 size={16} />Clear saved game data</button><button className="danger-text" onClick={() => setShowUninstall(true)}><Trash2 size={16} />Uninstall game</button></div>}
       </aside>
     </div>

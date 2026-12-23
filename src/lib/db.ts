@@ -1,6 +1,6 @@
 import type { AppPreferences, InstalledGame, JsonValue, StoredResult } from '../types/game';
 
-const DATABASE_NAME = 'brain-commons';
+const DATABASE_NAME = 'mind-games';
 const DATABASE_VERSION = 1;
 const DEFAULT_PREFERENCES: AppPreferences = {
   theme: 'dark',
@@ -37,7 +37,7 @@ function openDatabase(): Promise<IDBDatabase> {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error('Could not open local storage.'));
-    request.onblocked = () => reject(new Error('Close other Brain Commons tabs to update local storage.'));
+    request.onblocked = () => reject(new Error('Close other Mind Games tabs to update local storage.'));
   });
   return databasePromise;
 }

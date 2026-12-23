@@ -164,6 +164,7 @@ export async function extractPackage(
   source: InstallationSource,
 ): Promise<PackageCandidate> {
   assert(archive.byteLength <= MAX_ARCHIVE_BYTES, 'The package exceeds the 25 MB archive limit.', undefined, 'PACKAGE_INVALID');
+  assert(archive.byteLength === release.artifact.sizeBytes, `The downloaded archive is ${archive.byteLength} bytes, but release.json lists ${release.artifact.sizeBytes} bytes.`, 'artifact.sizeBytes');
   assert(await verifyIntegrity(archive, release.artifact.integrity), 'The downloaded archive does not match release.json.', 'artifact.integrity', 'INTEGRITY_MISMATCH');
   let files: Record<string, Uint8Array>;
   try {
@@ -192,7 +193,9 @@ export async function extractPackage(
   }
   const manifest = validateManifest(rawManifest);
   assert(release.id === manifest.id && release.version === manifest.version && release.sourceRevision === manifest.source.revision, 'release.json does not match the embedded manifest.', 'release.json');
-  assert(manifest.source.url.replace(/\/$/, '') === source.repositoryUrl.replace(/\/$/, ''), 'The package source repository does not match the fetched repository.', 'source.url');
+  if (source.repositoryUrl) {
+    assert(manifest.source.url.replace(/\/$/, '') === source.repositoryUrl.replace(/\/$/, ''), 'The package source repository does not match the fetched repository.', 'source.url');
+  }
   assert(await verifyIntegrity(entryBytes, manifest.entry.integrity), 'game.js does not match its manifest hash.', 'entry.integrity', 'INTEGRITY_MISMATCH');
 
   const allowedPaths = new Set(['game.json', 'game.js', 'LICENSE', 'NOTICE', ...manifest.assets.map((asset) => asset.path)]);

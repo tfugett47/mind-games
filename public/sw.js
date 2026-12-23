@@ -1,5 +1,5 @@
-const CACHE = 'brain-commons-shell-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/registry.json', '/icons/icon.svg'];
+const CACHE = 'mind-games-shell-v2';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/registry.json', '/icons/icon.svg', '/packages/train-of-thought/game.zip', '/packages/train-of-thought/release.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

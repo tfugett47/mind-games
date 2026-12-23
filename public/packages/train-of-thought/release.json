@@ -1,0 +1,10 @@
+{
+  "id": "io.github.tfugett47.train-of-thought",
+  "version": "1.0.0",
+  "sourceRevision": "53fea8e8c33fbdff54777119284a08a4f67b9c4f",
+  "artifact": {
+    "url": "/packages/train-of-thought/game.zip",
+    "integrity": "sha256-p8fJE/l+jlxreK9n+5ArL+S3iAP25VKZQjo+7OToDAk=",
+    "sizeBytes": 6985
+  }
+}

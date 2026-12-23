@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { assetDataUrl } from '../lib/integrity';
 import { localDatabase } from '../lib/db';
 import { fetchPackageUpdate } from '../lib/github';
+import { fetchSameOriginPackage, isLocalPackageUrl } from '../lib/localPackage';
 import { PackageError, validateGameResult } from '../lib/package';
 import { compareVersions } from '../lib/semver';
 import type {
@@ -267,7 +268,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!game) return;
     setUpdates((current) => ({ ...current, [id]: { status: 'checking' } }));
     try {
-      const candidate = await fetchPackageUpdate(game.installation);
+      if (game.installation.releaseUrl === 'local-file') {
+        setUpdates((current) => ({ ...current, [id]: { status: 'up-to-date', message: 'This package was installed from a local file. Fetch a new zip to update it.' } }));
+        return;
+      }
+      const candidate = isLocalPackageUrl(game.installation.releaseUrl)
+        ? await fetchSameOriginPackage(game.installation.releaseUrl, game.installation.reviewed)
+        : await fetchPackageUpdate(game.installation);
       if (compareVersions(candidate.manifest.version, game.manifest.version) <= 0) {
         setUpdates((current) => ({ ...current, [id]: { status: 'up-to-date', candidate } }));
         return;

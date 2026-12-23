@@ -1,5 +1,5 @@
 import { AlertCircle, Database, Globe2, Inbox, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GameManifest, GameResult, PermissionGrant } from '../types/game';
 import { formatDuration, statLabel } from '../lib/format';
 
@@ -34,12 +34,15 @@ export function PermissionList({ manifest, granted }: { manifest: GameManifest; 
 
 export function Dialog({ title, children, onClose, wide = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, []);
-  return <dialog ref={ref} className={`dialog ${wide ? 'dialog-wide' : ''}`} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose} aria-label={title}><div className="dialog-heading"><h2>{title}</h2><button className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={20} /></button></div>{children}</dialog>;
+  return <dialog ref={ref} className={`dialog ${wide ? 'dialog-wide' : ''}`} onCancel={(event) => { event.preventDefault(); onClose(); }} aria-label={title}><div className="dialog-heading"><h2>{title}</h2><button className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={20} /></button></div>{children}</dialog>;
 }
 
 export function PermissionDialog({ manifest, title, confirmLabel, initial, onConfirm, onClose }: { manifest: GameManifest; title: string; confirmLabel: string; initial?: PermissionGrant; onConfirm: (grant: PermissionGrant) => void; onClose: () => void }) {

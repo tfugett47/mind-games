@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ErrorNotice, PageHeading, PermissionDialog, PermissionList, ProgressBar } from '../components/Ui';
 import { assetDataUrl } from '../lib/integrity';
 import { fetchGitHubPackage } from '../lib/github';
+import { packageFromLocalFiles } from '../lib/localPackage';
 import { formatBytes, shortCommit } from '../lib/format';
 import { compareVersions } from '../lib/semver';
 import { useApp } from '../state/AppContext';
@@ -22,6 +23,8 @@ export function FetcherPage() {
   const [error, setError] = useState<{ code: string; message: string; field?: string }>();
   const [testing, setTesting] = useState(false);
   const [reviewInstall, setReviewInstall] = useState(false);
+  const [localZip, setLocalZip] = useState<File>();
+  const [localRelease, setLocalRelease] = useState<File>();
 
   async function inspect(input = url) {
     setUrl(input);
@@ -49,6 +52,32 @@ export function FetcherPage() {
     if (url.trim()) void inspect();
   }
 
+  async function inspectLocal() {
+    if (!localZip) return;
+    setPhase('download');
+    setCandidate(undefined);
+    setError(undefined);
+    setProgress(undefined);
+    try {
+      const archive = new Uint8Array(await localZip.arrayBuffer());
+      let releaseJson: unknown;
+      if (localRelease) {
+        try {
+          releaseJson = JSON.parse(await localRelease.text()) as unknown;
+        } catch {
+          throw Object.assign(new Error('release.json is not valid JSON.'), { code: 'PACKAGE_INVALID', field: 'release.json' });
+        }
+      }
+      const result = await packageFromLocalFiles(archive, releaseJson);
+      setCandidate(result);
+      setPhase('ready');
+    } catch (caught) {
+      const value = caught as Error & { code?: string; field?: string };
+      setError({ code: value.code ?? 'PACKAGE_INVALID', message: value.message ?? 'The local package could not be inspected.', field: value.field });
+      setPhase('idle');
+    }
+  }
+
   async function install(grant: PermissionGrant) {
     if (!candidate) return;
     await installCandidate(candidate, grant);
@@ -68,8 +97,9 @@ export function FetcherPage() {
     <PageHeading eyebrow="OPEN PACKAGE TOOLS" title="Fetch from GitHub" description="Test or install a game release from any public repository. Listed and unlisted games use the same validator, permissions, and sandbox." />
     <section className="fetch-card">
       <form onSubmit={submit}><label htmlFor="github-url">GitHub repository or release URL</label><div className="fetch-input"><GithubIcon size={21} /><input id="github-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://github.com/maker/game" spellCheck={false} autoComplete="url" /><button className="button button-primary" disabled={!url.trim() || phase === 'metadata' || phase === 'download'}>{phase === 'metadata' || phase === 'download' ? <LoaderCircle className="spin" size={18} /> : <Search size={18} />}Inspect release</button></div><p>The selected release must contain <code>game.zip</code> and <code>release.json</code>. Private repositories and access tokens are not supported.</p></form>
+      <div className="local-install"><h2>Install a local package</h2><p>Use this path when GitHub release downloads are blocked in the browser. Choose <code>game.zip</code>, and optionally the matching <code>release.json</code>.</p><label className="file-row">game.zip<input type="file" accept=".zip,application/zip" onChange={(event) => setLocalZip(event.target.files?.[0])} /></label><label className="file-row">release.json (optional)<input type="file" accept=".json,application/json" onChange={(event) => setLocalRelease(event.target.files?.[0])} /></label><button className="button button-secondary" type="button" disabled={!localZip || phase === 'metadata' || phase === 'download'} onClick={() => void inspectLocal()}>Inspect local package</button></div>
       {(phase === 'metadata' || phase === 'download') && <div className="fetch-progress"><div className="fetch-steps"><span className="complete"><Check size={15} />Read release metadata</span><span className={phase === 'download' ? 'active' : ''}><Download size={15} />Download and verify package</span><span><PackageCheck size={15} />Validate runtime contract</span></div><ProgressBar value={progress} label={phase === 'metadata' ? 'Reading release.json from GitHub' : 'Downloading game.zip and checking hashes'} /></div>}
-      {error && <div className="validation-failure"><div className="validation-title"><ShieldAlert size={25} /><div><span>BLOCKING VALIDATION ERROR</span><h2>{error.code}</h2></div></div><ErrorNotice title={error.field ? `Check ${error.field}` : 'Package inspection failed'}>{error.message}</ErrorNotice><p>Correct the source and publish a new immutable release. This shell has no “run anyway” path around integrity, compatibility, or permission checks.</p><button className="button button-secondary" onClick={() => void inspect()}>Retry inspection</button></div>}
+      {error && <div className="validation-failure"><div className="validation-title"><ShieldAlert size={25} /><div><span>{error.code === 'NOT_FOUND' ? 'REPOSITORY OR RELEASE NOT FOUND' : 'BLOCKING VALIDATION ERROR'}</span><h2>{error.code === 'NOT_FOUND' ? 'Repository or release not found' : error.code}</h2></div></div><ErrorNotice title={error.code === 'NOT_FOUND' ? 'Repository or release not found' : error.field ? `Check ${error.field}` : 'Package inspection failed'}>{error.message}</ErrorNotice><p>{error.code === 'NOT_FOUND' ? 'Check the GitHub URL, or install a local package from this device instead.' : 'Correct the source and publish a new immutable release. This shell has no “run anyway” path around integrity, compatibility, or permission checks.'}</p><button className="button button-secondary" onClick={() => void inspect()}>Retry inspection</button></div>}
     </section>
     {!candidate && phase === 'idle' && !error && <>
       {preferences.recentFetches.length > 0 && <section className="recent-fetch-section"><h2>Recent repositories</h2>{preferences.recentFetches.map((item) => <button onClick={() => void inspect(item)} key={item}><GithubIcon size={18} /><span>{item.replace('https://github.com/', '')}</span><ChevronRight size={17} /></button>)}</section>}

@@ -149,7 +149,13 @@ function bootstrapDocument(sessionId: string): string {
       document.head.appendChild(script);
       return;
     }
+    if (message.name === 'settings') {
+      if (!context) return;
+      context = Object.freeze(Object.assign({}, context, message.payload || {}));
+      return;
+    }
     if (message.name === 'command') {
+      if (message.payload && (message.payload.name === 'start' || message.payload.name === 'restart')) completed = false;
       const handler = handlers.get(message.payload.name);
       if (!handler) {
         post('command-result', { ok: false, error: { code: 'LIFECYCLE_ERROR', message: 'No handler registered for ' + message.payload.name + '.' } }, message.id);
@@ -189,6 +195,7 @@ export const SandboxedGame = forwardRef<SandboxHandle, SandboxedGameProps>(funct
   const propsRef = useRef(props);
   propsRef.current = props;
   const srcDoc = useMemo(() => bootstrapDocument(sessionId), [sessionId]);
+  const audioReady = useRef(false);
 
   function changeState(state: RuntimeState) {
     stateRef.current = state;
@@ -409,6 +416,14 @@ export const SandboxedGame = forwardRef<SandboxHandle, SandboxedGameProps>(funct
       networkControllers.current.clear();
     };
   }, [sessionId]);
+
+  useEffect(() => {
+    if (!audioReady.current) {
+      audioReady.current = true;
+      return;
+    }
+    send('settings', { audioEnabled: props.audioEnabled });
+  }, [props.audioEnabled, sessionId]);
 
   return <iframe ref={iframeRef} srcDoc={srcDoc} sandbox="allow-scripts" title={`${props.package.manifest.name} game sandbox`} className={props.className ?? 'game-frame'} tabIndex={0} />;
 });

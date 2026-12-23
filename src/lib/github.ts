@@ -37,11 +37,12 @@ async function fetchJson<T>(url: string): Promise<T> {
     throw new PackageError('NETWORK_UNAVAILABLE', 'GitHub could not be reached. Check your connection and try again.');
   }
   if (!response.ok) {
+    if (response.status === 404) {
+      throw new PackageError('NOT_FOUND', 'The repository or release was not found. Only public GitHub repositories are supported.');
+    }
     const message = response.status === 403
       ? 'GitHub rate-limited the request. Try again later or open the release in your browser.'
-      : response.status === 404
-        ? 'The repository or release was not found. Only public GitHub repositories are supported.'
-        : `GitHub returned HTTP ${response.status}.`;
+      : `GitHub returned HTTP ${response.status}.`;
     throw new PackageError('NETWORK_UNAVAILABLE', message);
   }
   return response.json() as Promise<T>;
@@ -116,25 +117,33 @@ async function download(url: string, expectedSize: number, onProgress?: FetchPro
   } catch {
     throw new PackageError('NETWORK_UNAVAILABLE', 'The package download failed. Check your connection and try again.');
   }
+  if (response.status === 404) throw new PackageError('NOT_FOUND', 'The repository or release was not found. Only public GitHub repositories are supported.');
   if (!response.ok) throw new PackageError('NETWORK_UNAVAILABLE', `The package download returned HTTP ${response.status}.`);
   const total = Number(response.headers.get('content-length')) || expectedSize;
-  if (!response.body) return new Uint8Array(await response.arrayBuffer());
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  onProgress?.(0, total);
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    onProgress?.(received, total);
+  let bytes: Uint8Array;
+  if (!response.body) {
+    bytes = new Uint8Array(await response.arrayBuffer());
+  } else {
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let received = 0;
+    onProgress?.(0, total);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      onProgress?.(received, total);
+    }
+    bytes = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
   }
-  const bytes = new Uint8Array(received);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
+  if (bytes.byteLength !== expectedSize) {
+    throw new PackageError('PACKAGE_INVALID', `The downloaded archive is ${bytes.byteLength} bytes, but release.json lists ${expectedSize} bytes.`, 'artifact.sizeBytes');
   }
   return bytes;
 }
@@ -146,7 +155,7 @@ async function packageFromRelease(release: GitHubRelease, repositoryUrl: string,
   try {
     rawRecord = await fetchJson<unknown>(metadata.browser_download_url);
   } catch (error) {
-    if (error instanceof PackageError && error.code === 'NETWORK_UNAVAILABLE') throw error;
+    if (error instanceof PackageError && (error.code === 'NETWORK_UNAVAILABLE' || error.code === 'NOT_FOUND')) throw error;
     throw new PackageError('PACKAGE_INVALID', 'release.json is not valid JSON.', 'release.json');
   }
   const releaseRecord = parseReleaseRecord(rawRecord, release);
