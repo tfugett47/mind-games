@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 0.0.0.0",
-    "pack:train": "node scripts/pack-game.mjs train-of-thought"
+    "pack:train": "node scripts/pack-game.mjs train-of-thought",
+    "pack:mosaic": "node scripts/pack-game.mjs clue-mosaic"
   },
   "dependencies": {
     "fflate": "^0.8.4",

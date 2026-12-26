@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 1,
+  "id": "io.github.tfugett47.clue-mosaic",
+  "version": "1.0.0",
+  "name": "Clue Mosaic",
+  "summary": "Fill a grid from number clues until a hidden picture appears.",
+  "description": "Each row and column lists the runs of filled squares that belong there. Use Fill to paint a square and Mark empty to note a square that must stay blank. Check reports filled squares that cannot be part of the picture. When every filled square matches, the picture is revealed. Completing a puzzle is worth 1,000 points, and finishing under that puzzle's par time adds 500 more. Play at your own pace: there is no fail screen, and a check never subtracts points.",
+  "categories": [
+    "problem-solving",
+    "relaxing"
+  ],
+  "authors": [
+    {
+      "name": "Tyler Fugett",
+      "url": "https://github.com/tfugett47"
+    }
+  ],
+  "license": "MIT",
+  "source": {
+    "type": "git",
+    "url": "https://github.com/tfugett47/mind-games",
+    "revision": "9dd35852cc04390b23db8cdb3db193d6a5c1b4ad"
+  },
+  "entry": {
+    "path": "game.js",
+    "integrity": "sha256-58GGyO00DBqYb8ZW5MgL1B3AavQNodX1J6IIOjGN5Cw="
+  },
+  "assets": [
+    {
+      "path": "assets/icon.svg",
+      "type": "image/svg+xml",
+      "integrity": "sha256-47o8/2nITpjD0KuHCkU12QxArda5aIJzF2FJZXq4N/o="
+    }
+  ],
+  "icon": "assets/icon.svg",
+  "shell": {
+    "contractVersion": 1,
+    "supportedVersions": ">=0.1.0 <2.0.0"
+  },
+  "display": {
+    "orientation": "any",
+    "minimumViewport": {
+      "width": 320,
+      "height": 480
+    }
+  },
+  "permissions": {
+    "storage": {
+      "reason": "Save which pictures you have already revealed."
+    }
+  },
+  "score": {
+    "revision": 1,
+    "label": "Mosaic score",
+    "unit": "points",
+    "higherIsBetter": true,
+    "minimum": 0,
+    "maximum": 1500
+  }
+}
