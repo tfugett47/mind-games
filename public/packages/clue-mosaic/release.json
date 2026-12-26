@@ -1,0 +1,10 @@
+{
+  "id": "io.github.tfugett47.clue-mosaic",
+  "version": "1.0.0",
+  "sourceRevision": "42293684960c8f9e6bb9661cbcc5258949a9f204",
+  "artifact": {
+    "url": "/packages/clue-mosaic/game.zip",
+    "integrity": "sha256-8yxlspVP4+KA1aLuhVkDmeGou/eUt7tKK27znhUPhSw=",
+    "sizeBytes": 8350
+  }
+}
