@@ -64,7 +64,7 @@
       "categories": ["math","problem-solving"],
       "authors": [{"name":"Tyler Fugett","url":"https://github.com/tfugett47"}],
       "license": "MIT",
-      "source": {"type":"git","url":"https://github.com/tfugett47/mind-games","revision":"0000000000000000000000000000000000000000"},
+      "source": {"type":"git","url":"https://github.com/tfugett47/mind-games","revision":"ae164c154c16c8af6407b21c2cf9b4c6841c693e"},
       "entry": {"path":"game.js","integrity":"sha256-i74gft04M0hwI24235jYfjalEndqY1q30ZtH3MBn/dI="},
       "assets": [{"path":"assets/icon.svg","type":"image/svg+xml","integrity":"sha256-F5RkuL4y1w7c5Mq4D7dwET8YZZ6pFufVp6qMYrvMysw="}],
       "icon": "assets/icon.svg",
@@ -77,7 +77,7 @@
       "featured": false,
       "availability": "available",
       "updatedAt": "2027-01-02T01:00:00.000Z",
-      "release": {"id":"io.github.tfugett47.sum-crossing","version":"1.0.0","sourceRevision":"0000000000000000000000000000000000000000","artifact":{"url":"/packages/sum-crossing/game.zip","integrity":"sha256-EuIRy7/yG51q83jXPnL+rAKJG8NThAhNAjWva9PLv14=","sizeBytes":11966}}
+      "release": {"id":"io.github.tfugett47.sum-crossing","version":"1.0.0","sourceRevision":"ae164c154c16c8af6407b21c2cf9b4c6841c693e","artifact":{"url":"/packages/sum-crossing/game.zip","integrity":"sha256-8Z/kW5upEovM00kP0PikgXZTQZDjWY7UhuoBcGQE7BI=","sizeBytes":11996}}
     },
     {
       "manifestVersion": 1,
