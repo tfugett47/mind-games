@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 1,
+  "id": "io.github.tfugett47.sum-crossing",
+  "version": "1.0.0",
+  "name": "Sum Crossing",
+  "summary": "A Kakuro puzzle book where crossing runs of digits must hit every sum.",
+  "description": "Sum Crossing is a Kakuro game: a crossword built from sums. Fill each run with distinct digits from 1 to 9 so they add up to its clue. Nine original puzzles span Easy, Medium, and Hard, and a solver has confirmed each has exactly one solution. Pencil in notes, undo freely, and spot conflicts as you go. Solving is worth 1,000, 2,000, or 3,000 points by difficulty, plus 500 for beating par and 250 for solving without Check.",
+  "categories": [
+    "math",
+    "problem-solving"
+  ],
+  "authors": [
+    {
+      "name": "Tyler Fugett",
+      "url": "https://github.com/tfugett47"
+    }
+  ],
+  "license": "MIT",
+  "source": {
+    "type": "git",
+    "url": "https://github.com/tfugett47/mind-games",
+    "revision": "0000000000000000000000000000000000000000"
+  },
+  "entry": {
+    "path": "game.js",
+    "integrity": "sha256-i74gft04M0hwI24235jYfjalEndqY1q30ZtH3MBn/dI="
+  },
+  "assets": [
+    {
+      "path": "assets/icon.svg",
+      "type": "image/svg+xml",
+      "integrity": "sha256-F5RkuL4y1w7c5Mq4D7dwET8YZZ6pFufVp6qMYrvMysw="
+    }
+  ],
+  "icon": "assets/icon.svg",
+  "shell": {
+    "contractVersion": 1,
+    "supportedVersions": ">=0.1.0 <2.0.0"
+  },
+  "display": {
+    "orientation": "any",
+    "minimumViewport": {
+      "width": 320,
+      "height": 480
+    }
+  },
+  "permissions": {
+    "storage": {
+      "reason": "Remember which puzzles you have solved and your best times."
+    }
+  },
+  "score": {
+    "revision": 1,
+    "label": "Kakuro score",
+    "unit": "points",
+    "higherIsBetter": true,
+    "minimum": 0,
+    "maximum": 3750
+  }
+}
